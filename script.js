@@ -41,6 +41,29 @@ window.addEventListener('resize', () => {
     if (window.innerWidth > 900) fecharMenu();
 });
 
+// ========== VÍDEOS SOB DEMANDA ==========
+const videos = document.querySelectorAll('video[data-src]');
+
+function carregarVideo(video) {
+    if (video.dataset.carregado === 'true') return;
+    video.src = video.dataset.src;
+    video.dataset.carregado = 'true';
+}
+
+if ('IntersectionObserver' in window) {
+    const observadorVideos = new IntersectionObserver((entradas, observador) => {
+        entradas.forEach((entrada) => {
+            if (!entrada.isIntersecting) return;
+            carregarVideo(entrada.target);
+            observador.unobserve(entrada.target);
+        });
+    }, { rootMargin: '300px 0px' });
+
+    videos.forEach((video) => observadorVideos.observe(video));
+} else {
+    videos.forEach(carregarVideo);
+}
+
 // ========== PICHAÇÃO: DISPARA QUANDO O HERO ENTRA NA TELA ==========
 const hero = document.querySelector('.hero');
 
